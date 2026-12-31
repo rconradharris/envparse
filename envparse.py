@@ -197,7 +197,9 @@ class Env(object):
 
         logger.debug('Reading environment variables from: %s', path)
         for line in content.splitlines():
-            tokens = list(shlex.shlex(line, posix=True))
+            lexer = shlex.shlex(line, posix=True)
+            lexer.commenters = ''
+            tokens = list(lexer)
             # parses the assignment statement
             if len(tokens) < 3:
                 continue

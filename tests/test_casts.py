@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import os
+
 import pytest
 
 from envparse import Env, env, ConfigurationError, urlparse
@@ -37,6 +39,16 @@ def environ(monkeypatch, request):
 def assert_type_value(cast, expected, result):
     assert cast == type(result)
     assert expected == result
+
+
+def test_read_envfile_preserves_hash_in_value(tmp_path, monkeypatch):
+    envfile = tmp_path / 'with-hash.env'
+    envfile.write_text('HASH_SECRET=prefix#middle;suffix')
+    monkeypatch.delenv('HASH_SECRET', raising=False)
+
+    env.read_envfile(str(envfile))
+
+    assert 'prefix#middle;suffix' == os.environ['HASH_SECRET']
 
 
 def test_var_not_present():
