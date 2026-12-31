@@ -143,7 +143,7 @@ class Env(object):
             value = (subcast(i.strip()) if subcast else i.strip() for i in
                      value.split(',') if i)
         elif cast is dict:
-            value = {k.strip(): subcast(v.strip()) if subcast else v.strip()
+            value = {k.strip(): cls.cast(v.strip(), subcast) if subcast else v.strip()
                      for k, v in (i.split('=') for i in value.split(',') if
                      value)}
         try:

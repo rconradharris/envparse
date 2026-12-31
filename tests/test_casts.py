@@ -105,6 +105,12 @@ def test_dict():
     assert_type_value(dict, {}, env.dict('BLANK'))
 
 
+def test_dict_bool_subcast(monkeypatch):
+    monkeypatch.setenv('DICT_BOOL', 'bar1=true, bar2=false')
+    assert {'bar1': True, 'bar2': False} == env.dict(
+        'DICT_BOOL', subcast=bool)
+
+
 def test_json():
     expected = {'foo': 'bar', 'baz': [1, 2, 3]}
     assert_type_value(dict, expected, env.json('JSON'))
