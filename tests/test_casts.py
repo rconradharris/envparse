@@ -75,6 +75,11 @@ def test_float():
     assert_type_value(float, expected, env.float('FLOAT'))
 
 
+def test_negative_float(monkeypatch):
+    monkeypatch.setenv('NEGATIVE_FLOAT', '-1.5')
+    assert_type_value(float, -1.5, env.float('NEGATIVE_FLOAT'))
+
+
 def test_bool():
     assert_type_value(bool, True, env.bool('BOOL_TRUE'))
     assert_type_value(bool, False, env.bool('BOOL_FALSE'))
