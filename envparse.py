@@ -179,21 +179,30 @@ class Env(object):
             caller_dir = os.path.dirname(frame.f_code.co_filename)
             path = os.path.join(os.path.abspath(caller_dir), '.env')
 
-        try:
-            with open(path, 'r') as f:
-                content = f.read()
-        except getattr(__builtins__, 'FileNotFoundError', IOError):
-            logger.debug('envfile not found at %s, looking in parent dir.',
-                         path)
-            filedir, filename = os.path.split(path)
-            pardir = os.path.abspath(os.path.join(filedir, os.pardir))
-            path = os.path.join(pardir, filename)
-            if filedir != pardir:
-                Env.read_envfile(path, **overrides)
-            else:
-                # Reached top level directory.
-                warnings.warn('Could not any envfile.')
-            return
+        search_parents = path is None
+        if path is None:
+            frame = inspect.currentframe().f_back
+            caller_dir = os.path.dirname(frame.f_code.co_filename)
+            path = os.path.join(os.path.abspath(caller_dir), '.env')
+
+        while True:
+            try:
+                with open(path, 'r') as f:
+                    content = f.read()
+                break
+            except getattr(__builtins__, 'FileNotFoundError', IOError):
+                logger.debug('envfile not found at %s.', path)
+                if not search_parents:
+                    warnings.warn('Could not open envfile: %s' % path)
+                    return
+
+                filedir, filename = os.path.split(path)
+                pardir = os.path.abspath(os.path.join(filedir, os.pardir))
+                if filedir == pardir:
+                    # Reached top level directory.
+                    warnings.warn('Could not any envfile.')
+                    return
+                path = os.path.join(pardir, filename)
 
         logger.debug('Reading environment variables from: %s', path)
         for line in content.splitlines():

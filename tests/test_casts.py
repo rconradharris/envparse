@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import os
+
 import pytest
 
 from envparse import Env, env, ConfigurationError, urlparse
@@ -37,6 +39,18 @@ def environ(monkeypatch, request):
 def assert_type_value(cast, expected, result):
     assert cast == type(result)
     assert expected == result
+
+
+def test_explicit_envfile_does_not_search_parent_directories(tmp_path, monkeypatch):
+    parent_file = tmp_path / 'settings.env'
+    parent_file.write_text('PARENT_ONLY=loaded')
+    missing_file = tmp_path / 'child' / 'settings.env'
+    monkeypatch.delenv('PARENT_ONLY', raising=False)
+
+    with pytest.warns(UserWarning, match='Could not open envfile'):
+        env.read_envfile(str(missing_file))
+
+    assert 'PARENT_ONLY' not in os.environ
 
 
 def test_var_not_present():
