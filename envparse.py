@@ -129,7 +129,7 @@ class Env(object):
             value = value.lower() in cls.BOOLEAN_TRUE_STRINGS
         elif cast is float:
             # Clean string
-            float_str = re.sub(r'[^\d,\.]', '', value)
+            float_str = re.sub(r'[^\d,\.\-]', '', value)
             # Split to handle thousand separator for different locales, i.e.
             # comma or dot being the placeholder.
             parts = re.split(r'[,\.]', float_str)
